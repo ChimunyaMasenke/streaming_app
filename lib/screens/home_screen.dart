@@ -5,6 +5,8 @@ import '../providers/profile_provider.dart';
 import '../widgets/movie_widgets.dart';
 import 'movie_details_screen.dart';
 import 'profile_selection_screen.dart';
+import 'video_player_screen.dart';
+import 'search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -40,7 +42,15 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
         actions: [
-          IconButton(icon: const Icon(Icons.search), onPressed: () {}),
+          IconButton(
+            icon: const Icon(Icons.search),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const SearchScreen()),
+              );
+            },
+          ),
           const SizedBox(width: 8),
           GestureDetector(
             onTap: () {
@@ -86,6 +96,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         builder: (context) => MovieDetailsScreen(movie: provider.trendingMovies[0]),
                       ),
                     ),
+                    onPlay: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => VideoPlayerScreen(
+                            movie: provider.trendingMovies[0],
+                          ),
+                        ),
+                      );
+                    },
                   ),
                 const SizedBox(height: 20),
                 MovieRow(

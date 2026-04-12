@@ -1,6 +1,84 @@
+import 'dart:convert';
+import 'package:http/http.dart' as http;
 import '../models/movie.dart';
+import '../core/api_config.dart';
 
-class MockMovieService {
+abstract class MovieService {
+  Future<List<Movie>> getTrendingMovies();
+  Future<List<Movie>> getPopularMovies();
+  Future<List<Movie>> getTopRatedMovies();
+  Future<List<Movie>> getUpcomingMovies();
+  Future<String?> getMovieTrailer(int movieId);
+  Future<List<Movie>> searchMovies(String query);
+}
+
+class TMDBService implements MovieService {
+  final http.Client _client = http.Client();
+
+  Future<List<Movie>> _getMovies(String endpoint) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}$endpoint?api_key=${ApiConfig.apiKey}');
+    final response = await _client.get(url);
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      final List<dynamic> results = data['results'];
+      return results.map((json) => Movie.fromJson(json)).toList();
+    } else {
+      throw Exception('Failed to load movies: ${response.statusCode}');
+    }
+  }
+
+  @override
+  Future<String?> getMovieTrailer(int movieId) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/movie/$movieId/videos?api_key=${ApiConfig.apiKey}');
+    final response = await _client.get(url);
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      final List<dynamic> results = data['results'];
+      
+      // Look for a YouTube trailer
+      final trailer = results.firstWhere(
+        (v) => v['site'] == 'YouTube' && v['type'] == 'Trailer',
+        orElse: () => results.firstWhere(
+          (v) => v['site'] == 'YouTube',
+          orElse: () => null,
+        ),
+      );
+
+      return trailer?['key'];
+    }
+    return null;
+  }
+
+  @override
+  Future<List<Movie>> getTrendingMovies() => _getMovies('/trending/movie/day');
+
+  @override
+  Future<List<Movie>> getPopularMovies() => _getMovies('/movie/popular');
+
+  @override
+  Future<List<Movie>> getTopRatedMovies() => _getMovies('/movie/top_rated');
+
+  @override
+  Future<List<Movie>> getUpcomingMovies() => _getMovies('/movie/upcoming');
+
+  @override
+  Future<List<Movie>> searchMovies(String query) async {
+    final url = Uri.parse('${ApiConfig.baseUrl}/search/movie?api_key=${ApiConfig.apiKey}&query=${Uri.encodeComponent(query)}');
+    final response = await _client.get(url);
+
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      final List<dynamic> results = data['results'];
+      return results.map((json) => Movie.fromJson(json)).toList();
+    } else {
+      throw Exception('Failed to search movies: ${response.statusCode}');
+    }
+  }
+}
+
+class MockMovieService implements MovieService {
   static final List<Map<String, dynamic>> _mockMoviesData = [
     {
       "id": 1,
@@ -21,69 +99,42 @@ class MockMovieService {
       "vote_average": 8.1,
       "release_date": "2023-07-19",
       "genre_ids": [18, 36]
-    },
-    {
-      "id": 3,
-      "title": "Godzilla x Kong: The New Empire",
-      "overview": "Following their explosive showdown, Godzilla and Kong must reunite against a colossal undiscovered threat hidden within our world, challenging their very existence – and our own.",
-      "poster_path": "/tMefBv7RSTCSTUb6v92un0unqCO.jpg",
-      "backdrop_path": "/sR0nd6m_Xl98MvW247SByU616l_V.jpg",
-      "vote_average": 7.2,
-      "release_date": "2024-03-27",
-      "genre_ids": [28, 878, 12]
-    },
-    {
-      "id": 4,
-      "title": "Kung Fu Panda 4",
-      "overview": "Po is tapped to become the Spiritual Leader of the Valley of Peace, but first he must find and train a new Dragon Warrior.",
-      "poster_path": "/kDp1vUBnMpepSzuZkpfjtDYuZPt.jpg",
-      "backdrop_path": "/1X7v3ORvWR9S3uD3UFiZmyQo6Ky.jpg",
-      "vote_average": 7.1,
-      "release_date": "2024-03-02",
-      "genre_ids": [16, 10751, 28, 35]
-    },
-    {
-      "id": 5,
-      "title": "The Beekeeper",
-      "overview": "One man's campaign for vengeance takes on national stakes after he is revealed to be a former operative of a powerful and clandestine organization known as Beekeepers.",
-      "poster_path": "/A7Esuu0vmiBasefyIqZ2h9pU1pA.jpg",
-      "backdrop_path": "/hI9rDcB9ST9v9uD_978G6Y1n9Z.jpg",
-      "vote_average": 7.4,
-      "release_date": "2024-01-08",
-      "genre_ids": [28, 53, 18]
-    },
-    {
-      "id": 6,
-      "title": "Spider-Man: Across the Spider-Verse",
-      "overview": "After reuniting with Gwen Stacy, Brooklyn’s full-time, friendly neighborhood Spider-Man is catapulted across the Multiverse, where he encounters a team of Spider-People charged with protecting its very existence.",
-      "poster_path": "/8vt4rl7AI67pS4ZsHn2uImsDfwZ.jpg",
-      "backdrop_path": "/ctM8wP8v28WNM0S7CfvS_8Br_Y8.jpg",
-      "vote_average": 8.4,
-      "release_date": "2023-05-31",
-      "genre_ids": [16, 28, 12, 878]
     }
   ];
 
+  @override
   Future<List<Movie>> getTrendingMovies() async {
-    await Future.delayed(const Duration(seconds: 1)); // Simulate network delay
+    await Future.delayed(const Duration(seconds: 1));
     return _mockMoviesData.map((json) => Movie.fromJson(json)).toList();
   }
 
+  @override
   Future<List<Movie>> getPopularMovies() async {
     await Future.delayed(const Duration(seconds: 1));
     return _mockMoviesData.reversed.map((json) => Movie.fromJson(json)).toList();
   }
 
+  @override
   Future<List<Movie>> getTopRatedMovies() async {
     await Future.delayed(const Duration(seconds: 1));
-    // Sort by vote average (mock)
-    var sorted = List<Map<String, dynamic>>.from(_mockMoviesData)
-      ..sort((a, b) => b['vote_average'].compareTo(a['vote_average']));
-    return sorted.map((json) => Movie.fromJson(json)).toList();
+    return _mockMoviesData.map((json) => Movie.fromJson(json)).toList();
   }
 
+  @override
   Future<List<Movie>> getUpcomingMovies() async {
     await Future.delayed(const Duration(seconds: 1));
-    return _mockMoviesData.take(3).map((json) => Movie.fromJson(json)).toList();
+    return _mockMoviesData.take(1).map((json) => Movie.fromJson(json)).toList();
+  }
+
+  @override
+  Future<String?> getMovieTrailer(int movieId) async {
+    return 'dQw4w9WgXcQ'; // Never Gonna Give You Up (classic mock trailer)
+  }
+
+  @override
+  Future<List<Movie>> searchMovies(String query) async {
+    await Future.delayed(const Duration(milliseconds: 500));
+    return _mockMoviesData.where((m) => m['title'].toString().toLowerCase().contains(query.toLowerCase()))
+        .map((json) => Movie.fromJson(json)).toList();
   }
 }

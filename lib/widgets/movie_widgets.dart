@@ -93,8 +93,14 @@ class MovieRow extends StatelessWidget {
 class HeroBanner extends StatelessWidget {
   final Movie movie;
   final VoidCallback onTap;
+  final VoidCallback onPlay;
 
-  const HeroBanner({super.key, required this.movie, required this.onTap});
+  const HeroBanner({
+    super.key,
+    required this.movie,
+    required this.onTap,
+    required this.onPlay,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -144,7 +150,7 @@ class HeroBanner extends StatelessWidget {
                       label: "Play",
                       color: Colors.white,
                       textColor: Colors.black,
-                      onPressed: onTap,
+                      onPressed: onPlay,
                     ),
                     const SizedBox(width: 16),
                     _ActionButton(
