@@ -10,6 +10,8 @@ abstract class MovieService {
   Future<List<Movie>> getUpcomingMovies();
   Future<String?> getMovieTrailer(int movieId);
   Future<List<Movie>> searchMovies(String query);
+  /// Returns the IMDB ID (e.g. "tt1234567") for a given TMDB movie id, or null.
+  Future<String?> getImdbId(int tmdbId);
 }
 
 class TMDBService implements MovieService {
@@ -65,9 +67,9 @@ class TMDBService implements MovieService {
 
   @override
   Future<List<Movie>> searchMovies(String query) async {
-    final url = Uri.parse('${ApiConfig.baseUrl}/search/movie?api_key=${ApiConfig.apiKey}&query=${Uri.encodeComponent(query)}');
+    final url = Uri.parse(
+        '${ApiConfig.baseUrl}/search/movie?api_key=${ApiConfig.apiKey}&query=${Uri.encodeComponent(query)}');
     final response = await _client.get(url);
-
     if (response.statusCode == 200) {
       final data = json.decode(response.body);
       final List<dynamic> results = data['results'];
@@ -76,7 +78,22 @@ class TMDBService implements MovieService {
       throw Exception('Failed to search movies: ${response.statusCode}');
     }
   }
+
+  @override
+  Future<String?> getImdbId(int tmdbId) async {
+    try {
+      final url = Uri.parse(
+          '${ApiConfig.baseUrl}/movie/$tmdbId/external_ids?api_key=${ApiConfig.apiKey}');
+      final response = await _client.get(url);
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        return data['imdb_id'] as String?;
+      }
+    } catch (_) {}
+    return null;
+  }
 }
+
 
 class MockMovieService implements MovieService {
   static final List<Map<String, dynamic>> _mockMoviesData = [
@@ -137,4 +154,7 @@ class MockMovieService implements MovieService {
     return _mockMoviesData.where((m) => m['title'].toString().toLowerCase().contains(query.toLowerCase()))
         .map((json) => Movie.fromJson(json)).toList();
   }
+
+  @override
+  Future<String?> getImdbId(int tmdbId) async => null;
 }

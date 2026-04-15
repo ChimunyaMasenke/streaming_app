@@ -7,6 +7,9 @@ class MovieProvider with ChangeNotifier {
   final MovieService _movieService = TMDBService();
   final ScraperService _scraperService = ScraperService();
 
+  /// Exposes the underlying [MovieService] for use in widgets (e.g. download sheet).
+  MovieService get movieService => _movieService;
+
   List<Movie> _trendingMovies = [];
   List<Movie> _popularMovies = [];
   List<Movie> _topRatedMovies = [];

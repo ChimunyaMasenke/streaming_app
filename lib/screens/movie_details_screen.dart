@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:provider/provider.dart';
 import '../models/movie.dart';
+import '../providers/movie_provider.dart';
+import '../widgets/download_bottom_sheet.dart';
 import 'video_player_screen.dart';
 
 class MovieDetailsScreen extends StatelessWidget {
@@ -112,7 +115,11 @@ class MovieDetailsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   ElevatedButton(
-                    onPressed: () {},
+                    onPressed: () {
+                      final movieService =
+                          context.read<MovieProvider>().movieService;
+                      DownloadBottomSheet.show(context, movie, movieService);
+                    },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.grey[900],
                       foregroundColor: Colors.white,
