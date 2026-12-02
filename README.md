@@ -1,19 +1,24 @@
-# STREAMING APP
+# COPPER STREAM
 
-A premium movie streaming application built with Flutter, featuring a cinematic Netflix/Prime hybrid design and a secondary Gold/Amber accent.
+A movie streaming and downloading application built with Flutter, featuring a dark cinema theme with a Gold/Amber (`#FFC107`) accent.
 
 ## Features
-- Cinematic Hero Banner
-- Horizontal Scrolling Movie Categories
-- Premium Dark Theme
-- Mock Movie Service integration
+- Profile selection and creation (`Main`, `Kids`, `Guest`, up to 7 profiles)
+- Cinematic Hero Banner and horizontal movie categories (Trending, Popular, Top Rated, Upcoming) powered by TMDB (with a `MockMovieService` fallback)
+- Debounced movie search and detailed movie views
+- Stream resolution via a local Python/Flask scraper backend (`scrapers/`), with native playback (`video_player` / `chewie`) and in-app WebView or external browser playback for web embeds
+- Torrent discovery via YTS and native magnet downloading via `libtorrent_flutter`
 
 ## How to Run
-Navigate to the project directory and run the Flutter command:
 
+### 1. Start the local scraper API (optional, required for stream resolution)
 ```bash
-navigate to /Users/nchimunyamasenke/Projects/streaming_app and run flutter run!
+cd /Users/nchimunyamasenke/Projects/streaming_app/scrapers
+./venv/bin/python app.py
 ```
 
----
-Built with Flutter & Antigravity.
+### 2. Run the Flutter app
+```bash
+cd /Users/nchimunyamasenke/Projects/streaming_app
+flutter run
+```

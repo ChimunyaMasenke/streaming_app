@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/movie.dart';
 import '../providers/movie_provider.dart';
+import 'web_player_screen.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
   final Movie movie;
@@ -103,6 +104,18 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
     }
+  }
+
+  void _openInApp() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => WebPlayerScreen(
+          url: _webStreamUrl!,
+          title: widget.movie.title,
+        ),
+      ),
+    );
   }
 
   @override
@@ -217,20 +230,40 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
               style: TextStyle(color: Colors.white54, fontSize: 14),
             ),
             const SizedBox(height: 32),
-            // Primary CTA
+            // Primary CTA — play inside the app
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: _openInBrowser,
+                onPressed: _openInApp,
                 icon: const Icon(Icons.play_circle_fill, size: 28),
                 label: const Text(
-                  'Watch Now',
+                  'Watch in App',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber,
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 16),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: _openInBrowser,
+                icon: const Icon(Icons.open_in_browser, size: 20),
+                label: const Text(
+                  'Open in Browser',
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white54,
+                  side: const BorderSide(color: Colors.white24),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

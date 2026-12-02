@@ -18,7 +18,7 @@ class ProfileSelectionScreen extends StatelessWidget {
           'https://upload.wikimedia.org/wikipedia/commons/0/08/Netflix_2015_logo.svg', // Placeholder for a logo
           height: 30,
           errorBuilder: (context, error, stackTrace) => Text(
-            'STREAM',
+            'Welcome to COPPER STREAM',
             style: TextStyle(
               color: Theme.of(context).primaryColor,
               fontWeight: FontWeight.w900,

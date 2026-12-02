@@ -33,7 +33,7 @@ class _HomeScreenState extends State<HomeScreen> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(
-          activeProfile?.name.toUpperCase() ?? 'STREAM',
+          activeProfile?.name.toUpperCase() ?? 'COPPER STREAM',
           style: TextStyle(
             color: Theme.of(context).primaryColor,
             fontWeight: FontWeight.w900,

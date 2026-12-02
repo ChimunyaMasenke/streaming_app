@@ -86,7 +86,7 @@ class VidsrcIndexer(BaseIndexer):
         self.session.headers.update(vidsrc_headers)
         
         return [{
-            "url": f"https://vidsrc.me/embed/movie?tmdb={tmdb_id}",
+            "url": f"https://vidsrcme.ru/embed/movie?tmdb={tmdb_id}",
             "quality": "HD", "format": "Iframe", "size": "Unknown", "indexer": self.get_name()
         }]
 
@@ -151,22 +151,26 @@ class YtsIndexer(BaseIndexer):
     """YTS REST API. Provides direct torrent magnets."""
     def search_movie(self, title, year=None, tmdb_id=None, imdb_id=None):
         sources = []
-        try:
-            url = f"https://yts.mx/api/v2/list_movies.json?query_term={imdb_id if imdb_id else title}"
-            self.session.headers.update({"Referer": "https://yts.mx/", "Origin": "https://yts.mx"})
-            res = self.session.get(url, timeout=5)
-            movies = res.json().get('data', {}).get('movies', [])
-            if movies:
-                for torrent in movies[0].get('torrents', []):
-                    sources.append({
-                        "url": torrent.get('url'),
-                        "quality": torrent.get('quality', 'Unknown'),
-                        "format": torrent.get('type', 'Unknown'),
-                        "size": torrent.get('size', 'Unknown'),
-                        "indexer": self.get_name()
-                    })
-        except Exception as e:
-            pass
+        for domain in ['yts.bz', 'movies-api.accel.li', 'yts.mx', 'yts.ag']:
+            try:
+                url = f"https://{domain}/api/v2/list_movies.json?query_term={imdb_id if imdb_id else title}"
+                self.session.headers.update({"Referer": f"https://{domain}/", "Origin": f"https://{domain}"})
+                res = self.session.get(url, timeout=5)
+                if res.status_code != 200:
+                    continue
+                movies = res.json().get('data', {}).get('movies', [])
+                if movies:
+                    for torrent in movies[0].get('torrents', []):
+                        sources.append({
+                            "url": torrent.get('url'),
+                            "quality": torrent.get('quality', 'Unknown'),
+                            "format": torrent.get('type', 'Unknown'),
+                            "size": torrent.get('size', 'Unknown'),
+                            "indexer": self.get_name()
+                        })
+                    break
+            except Exception:
+                continue
         return sources
 
 
