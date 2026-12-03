@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:libtorrent_flutter/libtorrent_flutter.dart';
 import 'package:path_provider/path_provider.dart';
 
+//Status enum for downloads
 enum DownloadState { queued, downloading, seeding, paused, done, error }
 
 class DownloadTask {
