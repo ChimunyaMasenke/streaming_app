@@ -8,7 +8,12 @@ enum DownloadState { queued, downloading, seeding, paused, done, error }
 
 class DownloadTask {
   final int id;
+  final int? tmdbId;
   final String movieTitle;
+  final String overview;
+  final String posterPath;
+  final String backdropPath;
+  final String releaseDate;
   final String quality;
   final String magnetUrl;
   final String savePath;
@@ -24,7 +29,12 @@ class DownloadTask {
 
   DownloadTask({
     required this.id,
+    this.tmdbId,
     required this.movieTitle,
+    this.overview = '',
+    this.posterPath = '',
+    this.backdropPath = '',
+    this.releaseDate = '',
     required this.quality,
     required this.magnetUrl,
     required this.savePath,
@@ -75,8 +85,15 @@ class DownloadProvider with ChangeNotifier {
 
   bool get initialized => _initialized;
   List<DownloadTask> get tasks => _tasks.values.toList();
-  List<DownloadTask> get activeTasks =>
-      _tasks.values.where((t) => t.state == DownloadState.downloading).toList();
+  List<DownloadTask> get activeTasks => _tasks.values
+      .where((t) =>
+          t.state == DownloadState.downloading ||
+          t.state == DownloadState.queued ||
+          t.state == DownloadState.seeding ||
+          t.state == DownloadState.paused)
+      .toList();
+  List<DownloadTask> get completedTasks =>
+      _tasks.values.where((t) => t.state == DownloadState.done).toList();
 
   Future<void> init() async {
     if (_initialized) return;
@@ -162,6 +179,11 @@ class DownloadProvider with ChangeNotifier {
     required String magnetUrl,
     required String movieTitle,
     required String quality,
+    int? tmdbId,
+    String overview = '',
+    String posterPath = '',
+    String backdropPath = '',
+    String releaseDate = '',
   }) {
     if (_engine == null) {
       debugPrint('[DownloadProvider] Engine not initialized');
@@ -173,7 +195,12 @@ class DownloadProvider with ChangeNotifier {
 
     _tasks[id] = DownloadTask(
       id: id,
+      tmdbId: tmdbId,
       movieTitle: movieTitle,
+      overview: overview,
+      posterPath: posterPath,
+      backdropPath: backdropPath,
+      releaseDate: releaseDate,
       quality: quality,
       magnetUrl: magnetUrl,
       savePath: saveDir,

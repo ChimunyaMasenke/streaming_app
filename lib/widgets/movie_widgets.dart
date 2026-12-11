@@ -51,12 +51,14 @@ class MovieRow extends StatelessWidget {
   final String title;
   final List<Movie> movies;
   final Function(Movie) onMovieTap;
+  final VoidCallback? onSeeAll;
 
   const MovieRow({
     super.key,
     required this.title,
     required this.movies,
     required this.onMovieTap,
+    this.onSeeAll,
   });
 
   @override
@@ -66,9 +68,27 @@ class MovieRow extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Text(
-            title,
-            style: Theme.of(context).textTheme.titleLarge,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              if (onSeeAll != null)
+                GestureDetector(
+                  onTap: onSeeAll,
+                  child: const Text(
+                    'See all',
+                    style: TextStyle(
+                      color: Colors.amber,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
         SizedBox(

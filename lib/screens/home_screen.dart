@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../models/movie.dart';
+import '../providers/download_provider.dart';
 import '../providers/movie_provider.dart';
 import '../providers/profile_provider.dart';
 import '../widgets/movie_widgets.dart';
+import 'download_progress_screen.dart';
+import 'downloads_screen.dart';
 import 'movie_details_screen.dart';
 import 'profile_selection_screen.dart';
 import 'video_player_screen.dart';
@@ -22,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     Future.microtask(() {
       if (!mounted) return;
       context.read<MovieProvider>().fetchAllMovies();
+      context.read<DownloadProvider>().init();
     });
   }
 
@@ -84,16 +89,18 @@ class _HomeScreenState extends State<HomeScreen> {
             return Center(child: Text(provider.errorMessage));
           }
 
+          final heroMovie = provider.heroMovie;
+
           return SingleChildScrollView(
             child: Column(
               children: [
-                if (provider.trendingMovies.isNotEmpty)
+                if (heroMovie != null)
                   HeroBanner(
-                    movie: provider.trendingMovies[0],
+                    movie: heroMovie,
                     onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => MovieDetailsScreen(movie: provider.trendingMovies[0]),
+                        builder: (context) => MovieDetailsScreen(movie: heroMovie),
                       ),
                     ),
                     onPlay: () {
@@ -101,13 +108,60 @@ class _HomeScreenState extends State<HomeScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (context) => VideoPlayerScreen(
-                            movie: provider.trendingMovies[0],
+                            movie: heroMovie,
                           ),
                         ),
                       );
                     },
                   ),
                 const SizedBox(height: 20),
+                Consumer<DownloadProvider>(
+                  builder: (context, downloads, _) {
+                    final items = downloads.tasks;
+                    if (items.isEmpty) return const SizedBox.shrink();
+
+                    final movies = items
+                        .map(
+                          (task) => Movie(
+                            id: task.tmdbId ?? task.id,
+                            title: task.movieTitle,
+                            overview: task.overview,
+                            posterPath: task.posterPath,
+                            backdropPath: task.backdropPath,
+                            voteAverage: 0,
+                            releaseDate: task.releaseDate,
+                            genreIds: const [],
+                          ),
+                        )
+                        .toList();
+
+                    return MovieRow(
+                      title: "My Downloads",
+                      movies: movies,
+                      onSeeAll: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const DownloadsScreen(),
+                          ),
+                        );
+                      },
+                      onMovieTap: (movie) {
+                        final task = items.firstWhere(
+                          (t) => (t.tmdbId ?? t.id) == movie.id,
+                          orElse: () => items.first,
+                        );
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                DownloadProgressScreen(taskId: task.id),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
                 MovieRow(
                   title: "Trending Now",
                   movies: provider.trendingMovies,
