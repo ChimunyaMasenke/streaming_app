@@ -73,6 +73,11 @@ class _DownloadBottomSheetState extends State<DownloadBottomSheet> {
       magnetUrl: torrent.magnetUrl,
       movieTitle: widget.movie.title,
       quality: torrent.qualityLabel,
+      tmdbId: widget.movie.id,
+      overview: widget.movie.overview,
+      posterPath: widget.movie.posterPath,
+      backdropPath: widget.movie.backdropPath,
+      releaseDate: widget.movie.releaseDate,
     );
 
     if (!mounted) return;

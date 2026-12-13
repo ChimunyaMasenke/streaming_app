@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:provider/provider.dart';
 import 'providers/movie_provider.dart';
 import 'providers/profile_provider.dart';
@@ -7,6 +8,7 @@ import 'screens/profile_selection_screen.dart';
 import 'theme.dart';
 
 void main() {
+  MediaKit.ensureInitialized();
   runApp(
     MultiProvider(
       providers: [

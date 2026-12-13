@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:video_player/video_player.dart';
-import 'package:chewie/chewie.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/movie.dart';
 import '../providers/movie_provider.dart';
+import 'copper_media_player.dart';
 import 'web_player_screen.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
@@ -17,11 +16,10 @@ class VideoPlayerScreen extends StatefulWidget {
 }
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
-  VideoPlayerController? _videoPlayerController;
-  ChewieController? _chewieController;
   bool _isLoading = true;
   String? _errorMessage;
   String? _webStreamUrl; // holds the URL if we need to browser-launch it
+  String? _nativeStreamUrl; // playable URL handed off to media_kit
 
   @override
   void initState() {
@@ -64,29 +62,11 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
         return;
       }
 
-      // --- Native stream: hand off to Chewie video player ---
-      _videoPlayerController =
-          VideoPlayerController.networkUrl(Uri.parse(videoUrl));
-      await _videoPlayerController!.initialize();
-
-      _chewieController = ChewieController(
-        videoPlayerController: _videoPlayerController!,
-        autoPlay: true,
-        looping: false,
-        aspectRatio: _videoPlayerController!.value.aspectRatio,
-        materialProgressColors: ChewieProgressColors(
-          playedColor: Colors.amber,
-          handleColor: Colors.amber,
-          backgroundColor: Colors.grey,
-          bufferedColor: Colors.white.withValues(alpha: 0.5),
-        ),
-        placeholder: Container(color: Colors.black),
-        autoInitialize: true,
-      );
-
+      // --- Native stream: hand off to the media_kit player ---
       if (mounted) {
         setState(() {
           _isLoading = false;
+          _nativeStreamUrl = videoUrl;
         });
       }
     } catch (e) {
@@ -118,17 +98,18 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _videoPlayerController?.dispose();
-    _chewieController?.dispose();
-    super.dispose();
-  }
-
   // ───────────────────────── UI ─────────────────────────
 
   @override
   Widget build(BuildContext context) {
+    // The media_kit player is a full screen with its own app bar.
+    if (_nativeStreamUrl != null) {
+      return CopperMediaPlayer(
+        initialSource: _nativeStreamUrl,
+        title: widget.movie.title,
+      );
+    }
+
     return Scaffold(
       backgroundColor: Colors.black,
       appBar: AppBar(
@@ -147,7 +128,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
     if (_isLoading) return _buildLoader();
     if (_errorMessage != null) return _buildError();
     if (_webStreamUrl != null) return _buildWebStreamPrompt();
-    return Chewie(controller: _chewieController!);
+    return _buildLoader();
   }
 
   Widget _buildLoader() {

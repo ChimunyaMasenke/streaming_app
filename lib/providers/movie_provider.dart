@@ -4,8 +4,11 @@ import '../services/movie_service.dart';
 import '../services/scraper_service.dart';
 
 class MovieProvider with ChangeNotifier {
-  final MovieService _movieService = TMDBService();
+  final MovieService _movieService;
   final ScraperService _scraperService = ScraperService();
+
+  MovieProvider({MovieService? movieService})
+      : _movieService = movieService ?? TMDBService();
 
   /// Exposes the underlying [MovieService] for use in widgets (e.g. download sheet).
   MovieService get movieService => _movieService;
@@ -25,6 +28,28 @@ class MovieProvider with ChangeNotifier {
   List<Movie> get topRatedMovies => _topRatedMovies;
   List<Movie> get upcomingMovies => _upcomingMovies;
   List<Movie> get searchResults => _searchResults;
+
+  /// Selects the featured hero movie, excluding any "Coming Soon" titles
+  /// present in [upcomingMovies] or with a future release date.
+  Movie? get heroMovie {
+    final upcomingIds = _upcomingMovies.map((m) => m.id).toSet();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    bool isEligible(Movie movie) {
+      if (upcomingIds.contains(movie.id)) return false;
+      final release = DateTime.tryParse(movie.releaseDate);
+      if (release != null && release.isAfter(today)) return false;
+      return true;
+    }
+
+    for (final list in [_trendingMovies, _popularMovies, _topRatedMovies]) {
+      for (final movie in list) {
+        if (isEligible(movie)) return movie;
+      }
+    }
+    return null;
+  }
 
   bool get isLoading => _isLoading;
   bool get isSearching => _isSearching;
